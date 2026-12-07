@@ -11,6 +11,7 @@ Khi người dùng nhắn `"chạy"` (hoặc `"chạy dự án"`, `"mở web"`):
      `.\.venv\Scripts\uvicorn.exe app.main:app --host 0.0.0.0 --port 8000` (`IsDaemon=true`).
    - Nếu cổng `5173` chưa chạy, khởi chạy daemon trong `frontend/`:
      `npm run dev -- --host 0.0.0.0 --port 5173` (`IsDaemon=true`).
-2. Mở trực tiếp trình duyệt tới `http://localhost:5173` bằng PowerShell:
-   `Start-Process "http://localhost:5173"`
+2. Mở trực tiếp trình duyệt Chrome tới `http://localhost:5173` bằng PowerShell:
+   `if (Test-Path "C:\Program Files\Google\Chrome\Application\chrome.exe") { Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" -ArgumentList "http://localhost:5173" } else { Start-Process "http://localhost:5173" }`
 3. Trả lời ngắn gọn kèm link `http://localhost:5173` và `http://localhost:8000/docs`.
+
