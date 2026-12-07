@@ -5,7 +5,7 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return (
     <div
       className={cn(
-        "rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm",
+        "rounded-lg border border-slate-200/90 bg-white text-slate-900",
         className
       )}
       {...props}
@@ -14,12 +14,12 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex flex-col space-y-1 p-5 pb-3", className)} {...props} />;
+  return <div className={cn("flex flex-col space-y-1 px-5 py-4", className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h3 className={cn("text-base font-semibold leading-none tracking-tight text-slate-900", className)} {...props} />
+    <h3 className={cn("text-sm font-semibold leading-snug text-slate-900", className)} {...props} />
   );
 }
 
@@ -28,6 +28,5 @@ export function CardDescription({ className, ...props }: React.HTMLAttributes<HT
 }
 
 export function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-5 pt-2", className)} {...props} />;
+  return <div className={cn("px-5 pb-5 pt-0", className)} {...props} />;
 }
-

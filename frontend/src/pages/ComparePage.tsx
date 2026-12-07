@@ -2,18 +2,19 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import {
-  AlertTriangle,
+  AlertCircle,
+  ArrowLeftRight,
   CheckCircle2,
   GitBranch,
+  Maximize2,
   Play,
-  Sparkles,
   Upload,
   Wand2,
 } from "lucide-react";
+import { ASTTreeViewer } from "@/components/ASTTreeViewer";
 import { ClassificationBadge } from "@/components/ClassificationBadge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { useAnalysisContext } from "@/hooks/useAnalysisContext";
 import { cn, formatMs } from "@/lib/utils";
 import { compareCode, compareUploadedFiles, formatCode } from "@/services/api";
@@ -225,12 +226,12 @@ return out;
   },
 };
 
-const BANNER_STYLE: Record<string, string> = {
-  PURE_FORMATTING: "bg-emerald-50 border-emerald-300 text-emerald-900",
-  COMMENT_ONLY: "bg-amber-50 border-amber-300 text-amber-900",
-  LOGIC_CHANGE: "bg-red-50 border-red-300 text-red-900",
-  PARSE_ERROR: "bg-slate-100 border-slate-300 text-slate-800",
-};
+  const VERDICT_ACCENT: Record<string, string> = {
+    PURE_FORMATTING: "border-l-4 border-l-emerald-500 bg-white",
+    COMMENT_ONLY: "border-l-4 border-l-amber-500 bg-white",
+    LOGIC_CHANGE: "border-l-4 border-l-red-500 bg-white",
+    PARSE_ERROR: "border-l-4 border-l-slate-500 bg-white",
+  };
 
 export function ComparePage() {
   const { activeAnalysis, setActiveAnalysis } = useAnalysisContext();
@@ -250,7 +251,7 @@ export function ComparePage() {
   const [loading, setLoading] = useState(false);
   const [formatting, setFormatting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"hunks" | "diff">("hunks");
+  const [activeTab, setActiveTab] = useState<"summary" | "ast" | "diff">("summary");
 
   const origEditorRef = useRef<any>(null);
   const modEditorRef = useRef<any>(null);
@@ -267,7 +268,6 @@ export function ComparePage() {
     modEditorRef.current = editor;
   };
 
-  // Highlight changed logic and comment lines inside Monaco editors
   useEffect(() => {
     if (!result) return;
     const applyDecorations = (
@@ -313,6 +313,12 @@ export function ComparePage() {
   const applyPreset = (kind: "formatted" | "commentOnly" | "logicChange" | "syntaxErr") => {
     setOriginalCode(PRESETS[language].original);
     setModifiedCode(PRESETS[language][kind]);
+    setResult(null);
+  };
+
+  const handleSwap = () => {
+    setOriginalCode(modifiedCode);
+    setModifiedCode(originalCode);
     setResult(null);
   };
 
@@ -389,329 +395,391 @@ export function ComparePage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Toolbar */}
-      <Card>
-        <CardContent className="pt-5 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
-            <label className="text-xs font-semibold text-slate-600 uppercase">Ngôn ngữ:</label>
-            <select
-              value={language}
-              onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600"
-            >
-              <option value="python">Python (ast)</option>
-              <option value="c">C (Tree-sitter)</option>
-              <option value="cpp">C++ (Tree-sitter)</option>
-              <option value="java">Java (Tree-sitter)</option>
-              <option value="javascript">JavaScript (Tree-sitter)</option>
-            </select>
-          </div>
+          <div className="space-y-4">
+            {/* Primary Action Bar */}
+            <div className="bg-white border border-slate-200 rounded-lg p-3.5 space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <select
+                  value={language}
+                  onChange={(e) => handleLanguageChange(e.target.value as SupportedLanguage)}
+                  className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  <option value="python">Python</option>
+                  <option value="c">C</option>
+                  <option value="cpp">C++</option>
+                  <option value="java">Java</option>
+                  <option value="javascript">JavaScript</option>
+                </select>
 
-          <input
-            type="text"
-            placeholder="Tiêu đề phiên phân tích (tùy chọn)..."
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="h-9 flex-1 min-w-[200px] rounded-lg border border-slate-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-          />
+                <input
+                  type="text"
+                  placeholder="Đặt tên lần so sánh (tùy chọn)..."
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="h-9 flex-1 min-w-[200px] rounded-md border border-slate-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Button variant="outline" size="sm" onClick={() => applyPreset("formatted")}>
-              Mẫu Format
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => applyPreset("commentOnly")}>
-              Mẫu Comment
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => applyPreset("logicChange")}>
-              Mẫu Logic
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => applyPreset("syntaxErr")}>
-              Mẫu Lỗi
-            </Button>
-          </div>
+                <Button variant="outline" size="sm" onClick={handleSwap} title="Hoán đổi 2 khung code">
+                  <ArrowLeftRight className="h-3.5 w-3.5" />
+                  Đổi bên
+                </Button>
 
-          <div className="flex items-center gap-2 ml-auto">
             <Button
               variant="secondary"
               size="sm"
               onClick={handleFormatModified}
               disabled={formatting}
             >
-              <Wand2 className="h-4 w-4" />
-              {formatting ? "Đang format..." : "Auto Format Modified"}
+              <Wand2 className="h-3.5 w-3.5" />
+              {formatting ? "Đang format..." : "Chạy Formatter"}
             </Button>
+
             <Button onClick={handleCompare} disabled={loading}>
-              <Play className="h-4 w-4" />
-              {loading ? "Đang phân tích..." : "Compare"}
+              <Play className="h-3.5 w-3.5" />
+              {loading ? "Đang phân tích..." : "So sánh (Compare)"}
             </Button>
           </div>
-        </CardContent>
-      </Card>
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* Dual Monaco Editors */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <Card className="overflow-hidden">
-          <CardHeader className="py-3 px-4 bg-slate-50 border-b flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-sm">Original Code</CardTitle>
-              <CardDescription>Mã nguồn phiên bản gốc</CardDescription>
-            </div>
-            <div>
-              <input
-                ref={origFileRef}
-                type="file"
-                accept=".c,.h,.cpp,.cc,.cxx,.hpp,.java,.js,.jsx,.mjs,.py"
-                className="hidden"
-                onChange={(e) => handleSingleFileRead(e, "orig")}
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => origFileRef.current?.click()}
-              >
-                <Upload className="h-3.5 w-3.5" />
-                Tải tệp gốc
-              </Button>
-            </div>
-          </CardHeader>
-          <div className="h-[380px]">
-            <Editor
-              height="100%"
-              language={MONACO_LANG[language]}
-              value={originalCode}
-              onChange={(val) => setOriginalCode(val ?? "")}
-              onMount={handleOrigMount}
-              options={{
-                minimap: { enabled: false },
-                fontSize: 13,
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
-              }}
-            />
-          </div>
-        </Card>
-
-        <Card className="overflow-hidden">
-          <CardHeader className="py-3 px-4 bg-slate-50 border-b flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-sm">Modified Code</CardTitle>
-              <CardDescription>Mã nguồn sau khi chỉnh sửa / format</CardDescription>
-            </div>
-            <div className="flex items-center gap-2">
-              <input
-                ref={modFileRef}
-                type="file"
-                accept=".c,.h,.cpp,.cc,.cxx,.hpp,.java,.js,.jsx,.mjs,.py"
-                className="hidden"
-                onChange={(e) => handleSingleFileRead(e, "mod")}
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => modFileRef.current?.click()}
-              >
-                <Upload className="h-3.5 w-3.5" />
-                Tải tệp sửa
-              </Button>
-              {origFileRef.current?.files?.[0] && modFileRef.current?.files?.[0] && (
-                <Button size="sm" variant="secondary" onClick={handleUploadBothFiles}>
-                  Upload & Compare
-                </Button>
-              )}
-            </div>
-          </CardHeader>
-          <div className="h-[380px]">
-            <Editor
-              height="100%"
-              language={MONACO_LANG[language]}
-              value={modifiedCode}
-              onChange={(val) => setModifiedCode(val ?? "")}
-              onMount={handleModMount}
-              options={{
-                minimap: { enabled: false },
-                fontSize: 13,
-                scrollBeyondLastLine: false,
-                automaticLayout: true,
-              }}
-            />
-          </div>
-        </Card>
-      </div>
-
-      {/* Analysis Result */}
-      {result && (
-        <div className="space-y-4">
-          <div
-            className={cn(
-              "rounded-xl border p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4",
-              BANNER_STYLE[result.classification] ?? "bg-slate-50 border-slate-200"
-            )}
-          >
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <ClassificationBadge classification={result.classification} />
-                <Badge variant="blue">Mức độ: {result.change_level}</Badge>
-                <Badge variant="default">AST Similarity: {result.ast_similarity}%</Badge>
-              </div>
-              <p className="text-sm font-medium leading-relaxed">{result.explanation}</p>
-            </div>
-            <Button
-              variant="outline"
-              className="bg-white shrink-0"
-              onClick={() => navigate("/ast-explorer")}
+          {/* Quick Sample Strip */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+            <span className="text-slate-400 font-medium">Mẫu thử nhanh:</span>
+            <button
+              type="button"
+              onClick={() => applyPreset("formatted")}
+              className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-medium transition-colors"
             >
-              <GitBranch className="h-4 w-4" />
-              Mở AST Explorer
-            </Button>
+              Chỉ đổi định dạng
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset("commentOnly")}
+              className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-medium transition-colors"
+            >
+              Chỉ thêm chú thích
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset("logicChange")}
+              className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-medium transition-colors"
+            >
+              Sửa logic code
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset("syntaxErr")}
+              className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-medium transition-colors"
+            >
+              Lỗi cú pháp
+            </button>
           </div>
-
-          {/* Summary Metrics Row */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <Card>
-              <CardContent className="py-3.5">
-                <p className="text-xs text-slate-500">Text Diff (dòng)</p>
-                <p className="text-lg font-bold">{result.text_diff_lines}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="py-3.5">
-                <p className="text-xs text-slate-500">Node AST thay đổi</p>
-                <p className="text-lg font-bold">{result.ast_changed_nodes}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="py-3.5">
-                <p className="text-xs text-slate-500">Tương đồng AST</p>
-                <p className="text-lg font-bold">{result.ast_similarity}%</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="py-3.5">
-                <p className="text-xs text-slate-500">Thời gian xử lý</p>
-                <p className="text-lg font-bold">{formatMs(result.processing_time_ms)}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="py-3.5">
-                <p className="text-xs text-slate-500">SHA-256 Root Match</p>
-                <p className="text-sm font-bold flex items-center gap-1 mt-1">
-                  {result.original_root_hash === result.modified_root_hash ? (
-                    <span className="text-emerald-700 inline-flex items-center gap-1">
-                      <CheckCircle2 className="h-4 w-4" /> Khớp 100%
-                    </span>
-                  ) : (
-                    <span className="text-red-700">Khác nhau</span>
-                  )}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Detail Tabs */}
-          <Card>
-            <CardHeader className="pb-2 flex flex-row items-center justify-between border-b">
-              <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant={activeTab === "hunks" ? "default" : "ghost"}
-                  onClick={() => setActiveTab("hunks")}
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Chi tiết thay đổi AST & Chú thích ({result.logic_hunks.length + result.comment_hunks.length})
-                </Button>
-                <Button
-                  size="sm"
-                  variant={activeTab === "diff" ? "default" : "ghost"}
-                  onClick={() => setActiveTab("diff")}
-                >
-                  Unified Text Diff
-                </Button>
-              </div>
-              <div className="hidden md:block text-xs font-mono text-slate-400">
-                Orig SHA: {result.original_root_hash.slice(0, 14)}... | Mod SHA:{" "}
-                {result.modified_root_hash.slice(0, 14)}...
-              </div>
-            </CardHeader>
-            <CardContent className="pt-4">
-              {activeTab === "hunks" ? (
-                <div className="space-y-4">
-                  {result.logic_hunks.length === 0 && result.comment_hunks.length === 0 ? (
-                    <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-                      Không có node logic hay chú thích nào thay đổi. Mọi khác biệt đều thuộc về khoảng trắng, thụt lề hoặc xuống dòng.
-                    </p>
-                  ) : (
-                    <>
-                      {result.logic_hunks.length > 0 && (
-                        <div className="space-y-2">
-                          <h4 className="text-xs font-semibold uppercase text-red-700">
-                            Thay đổi cấu trúc AST / Logic ({result.logic_hunks.length})
-                          </h4>
-                          <div className="space-y-1.5">
-                            {result.logic_hunks.map((h, idx) => (
-                              <div
-                                key={idx}
-                                className="rounded-lg border border-red-200 bg-red-50/70 px-3 py-2 text-xs"
-                              >
-                                <span className="font-semibold uppercase mr-2 text-red-700">
-                                  [{h.kind}]
-                                </span>
-                                <span className="font-mono text-slate-800 mr-2">{h.node_type}</span>
-                                <span className="text-slate-700">{h.description}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      {result.comment_hunks.length > 0 && (
-                        <div className="space-y-2">
-                          <h4 className="text-xs font-semibold uppercase text-amber-700">
-                            Thay đổi chú thích ({result.comment_hunks.length})
-                          </h4>
-                          <div className="space-y-1.5">
-                            {result.comment_hunks.map((c, idx) => (
-                              <div
-                                key={idx}
-                                className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs font-mono"
-                              >
-                                <span className="font-semibold uppercase mr-2 text-amber-800">
-                                  [{c.kind}]
-                                </span>
-                                {c.old_text && (
-                                  <span className="line-through text-red-700 mr-2">
-                                    L{c.orig_line}: {c.old_text}
-                                  </span>
-                                )}
-                                {c.new_text && (
-                                  <span className="text-emerald-800">
-                                    L{c.mod_line}: {c.new_text}
-                                  </span>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              ) : (
-                <pre className="bg-slate-900 text-slate-100 rounded-lg p-4 text-xs font-mono overflow-auto max-h-80">
-                  {result.text_diff_unified || "(Không có khác biệt văn bản)"}
-                </pre>
-              )}
-            </CardContent>
-          </Card>
         </div>
-      )}
-    </div>
-  );
-}
 
+        {error && (
+            <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+      )}
+
+            {/* Side-by-side Monaco Editors */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <Card className="overflow-hidden">
+                    <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-slate-700">Original Code</span>
+                        <span className="text-[11px] text-slate-400 font-mono">
+                          {originalCode.split("\n").length} dòng
+                        </span>
+                      </div>
+                      <div>
+                        <input
+                          ref={origFileRef}
+                          type="file"
+                          accept=".c,.h,.cpp,.cc,.cxx,.hpp,.java,.js,.jsx,.mjs,.py"
+                          className="hidden"
+                          onChange={(e) => handleSingleFileRead(e, "orig")}
+                        />
+              <button
+                          type="button"
+                          onClick={() => origFileRef.current?.click()}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                        >
+                        <Upload className="h-3 w-3" />
+                        Nạp tệp
+                      </button>
+                    </div>
+                </div>
+                <div className="h-[360px]">
+                  <Editor
+                    height="100%"
+                    language={MONACO_LANG[language]}
+                    value={originalCode}
+                    onChange={(val) => setOriginalCode(val ?? "")}
+                    onMount={handleOrigMount}
+                    options={{
+                      minimap: { enabled: false },
+                      fontSize: 13,
+                      fontFamily: "JetBrains Mono, monospace",
+                      scrollBeyondLastLine: false,
+                      automaticLayout: true,
+                    }}
+                  />
+                </div>
+              </Card>
+
+              <Card className="overflow-hidden">
+                    <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-slate-700">Modified Code</span>
+                        <span className="text-[11px] text-slate-400 font-mono">
+                          {modifiedCode.split("\n").length} dòng
+                        </span>
+                      </div>
+                        <div className="flex items-center gap-3">
+                          <input
+                            ref={modFileRef}
+                            type="file"
+                            accept=".c,.h,.cpp,.cc,.cxx,.hpp,.java,.js,.jsx,.mjs,.py"
+                            className="hidden"
+                            onChange={(e) => handleSingleFileRead(e, "mod")}
+                          />
+              <button
+                            type="button"
+                            onClick={() => modFileRef.current?.click()}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                          >
+                          <Upload className="h-3 w-3" />
+                          Nạp tệp
+                        </button>
+                        {origFileRef.current?.files?.[0] && modFileRef.current?.files?.[0] && (
+                <button
+                  type="button"
+                  onClick={handleUploadBothFiles}
+                  className="text-xs font-semibold text-emerald-700 hover:underline"
+                >
+                  So sánh 2 tệp
+                </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="h-[360px]">
+                      <Editor
+                        height="100%"
+                        language={MONACO_LANG[language]}
+                        value={modifiedCode}
+                        onChange={(val) => setModifiedCode(val ?? "")}
+                        onMount={handleModMount}
+                        options={{
+                          minimap: { enabled: false },
+                          fontSize: 13,
+                          fontFamily: "JetBrains Mono, monospace",
+                          scrollBeyondLastLine: false,
+                          automaticLayout: true,
+                        }}
+                      />
+                    </div>
+                  </Card>
+                </div>
+
+                {/* Verdict & Inspection Panel */}
+                {result && (
+                          <Card className="overflow-hidden">
+                            {/* Verdict Header */}
+                            <div className={cn("p-5 border-b border-slate-200", VERDICT_ACCENT[result.classification])}>
+                              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                <div className="space-y-1.5">
+                                  <div className="flex flex-wrap items-center gap-2.5">
+                                    <ClassificationBadge classification={result.classification} showCode />
+                                    <span className="text-xs text-slate-500">
+                                      Mức độ: <strong className="text-slate-700">{result.change_level}</strong>
+                                    </span>
+                                    <span className="text-xs text-slate-500">·</span>
+                                    <span className="text-xs text-slate-500 inline-flex items-center gap-1">
+                                      SHA-256 gốc:{" "}
+                                      {result.original_root_hash === result.modified_root_hash ? (
+                                        <strong className="text-emerald-700 inline-flex items-center gap-1">
+                                          <CheckCircle2 className="h-3.5 w-3.5" /> Trùng khớp
+                                        </strong>
+                                      ) : (
+                                        <strong className="text-red-700">Khác nhau</strong>
+                                      )}
+                                    </span>
+                                  </div>
+                                  <p className="text-sm text-slate-700 leading-relaxed">{result.explanation}</p>
+                                </div>
+
+                                {/* Compact inline KPIs */}
+                                <div className="flex items-center gap-5 shrink-0 text-xs bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5">
+                                  <div>
+                                    <p className="text-slate-400">Text Diff</p>
+                                    <p className="font-semibold text-slate-900 tabular-nums">{result.text_diff_lines} dòng</p>
+                                  </div>
+                                  <div className="h-6 w-px bg-slate-200" />
+                                  <div>
+                                    <p className="text-slate-400">AST Nodes</p>
+                                    <p className="font-semibold text-slate-900 tabular-nums">{result.ast_changed_nodes}</p>
+                                  </div>
+                                  <div className="h-6 w-px bg-slate-200" />
+                                  <div>
+                                    <p className="text-slate-400">Tương đồng</p>
+                                    <p className="font-semibold text-slate-900 tabular-nums">{result.ast_similarity}%</p>
+                                  </div>
+                                  <div className="h-6 w-px bg-slate-200" />
+                                  <div>
+                                    <p className="text-slate-400">Thời gian</p>
+                                    <p className="font-semibold text-slate-900 tabular-nums">
+                                      {formatMs(result.processing_time_ms)}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+          </div>
+
+                            {/* Clean Underline Tabs */}
+                            <div className="px-5 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+                              <div className="flex items-center gap-5 text-xs font-medium">
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab("summary")}
+                                  className={cn(
+                                    "py-3 border-b-2 transition-colors",
+                                    activeTab === "summary"
+                                      ? "border-blue-700 text-blue-800 font-semibold"
+                                      : "border-transparent text-slate-500 hover:text-slate-800"
+                                  )}
+                                >
+                                  Chi tiết thay đổi ({result.logic_hunks.length + result.comment_hunks.length})
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab("ast")}
+                                  className={cn(
+                                    "py-3 border-b-2 transition-colors inline-flex items-center gap-1.5",
+                                    activeTab === "ast"
+                                      ? "border-blue-700 text-blue-800 font-semibold"
+                                      : "border-transparent text-slate-500 hover:text-slate-800"
+                                  )}
+                                >
+                                  <GitBranch className="h-3.5 w-3.5" />
+                                  Cây cú pháp AST
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab("diff")}
+                                  className={cn(
+                                    "py-3 border-b-2 transition-colors",
+                                    activeTab === "diff"
+                                      ? "border-blue-700 text-blue-800 font-semibold"
+                                      : "border-transparent text-slate-500 hover:text-slate-800"
+                                  )}
+                                >
+                                  Text Diff
+                                </button>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => navigate("/ast-explorer")}
+                                className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900"
+                              >
+                              <Maximize2 className="h-3 w-3" />
+                              Mở toàn màn hình AST
+                            </button>
+                        </div>
+
+          <div className="p-5">
+            {activeTab === "summary" && (
+              <div className="space-y-4">
+                {result.logic_hunks.length === 0 && result.comment_hunks.length === 0 ? (
+                  <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-md p-3">
+                    Cấu trúc AST và chú thích giống nhau hoàn toàn. Chỉ có khác biệt về khoảng trắng, thụt lề hoặc xuống dòng.
+                  </p>
+                ) : (
+                  <>
+                    {result.logic_hunks.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-semibold text-red-700">
+                          Thay đổi cấu trúc AST / Logic ({result.logic_hunks.length})
+                        </h4>
+                        <div className="divide-y divide-red-100 border border-red-200 rounded-md overflow-hidden">
+                          {result.logic_hunks.map((h, idx) => (
+                            <div key={idx} className="bg-red-50/40 px-3.5 py-2 text-xs flex items-start gap-2">
+                              <span className="font-mono font-semibold uppercase text-red-700 shrink-0">
+                                {h.kind}
+                              </span>
+                              <span className="font-mono text-slate-800 shrink-0">{h.node_type}</span>
+                              <span className="text-slate-600">{h.description}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {result.comment_hunks.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-semibold text-amber-800">
+                          Thay đổi chú thích ({result.comment_hunks.length})
+                        </h4>
+                        <div className="divide-y divide-amber-100 border border-amber-200 rounded-md overflow-hidden">
+                          {result.comment_hunks.map((c, idx) => (
+                            <div key={idx} className="bg-amber-50/40 px-3.5 py-2 text-xs font-mono">
+                              <span className="font-semibold uppercase text-amber-800 mr-2">
+                                {c.kind}
+                              </span>
+                              {c.old_text && (
+                                <span className="line-through text-red-700 mr-2">
+                                  L{c.orig_line}: {c.old_text}
+                                </span>
+                              )}
+                              {c.new_text && (
+                                <span className="text-emerald-800">
+                                  L{c.mod_line}: {c.new_text}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {activeTab === "ast" && (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <div className="border border-slate-200 rounded-md overflow-hidden">
+                  <div className="px-3 py-2 bg-slate-50 border-b text-xs font-semibold text-slate-700 flex justify-between">
+                    <span>Original AST ({result.original_ast.total_nodes} nodes)</span>
+                    <span className="font-mono text-slate-400">
+                      #{result.original_root_hash.slice(0, 10)}
+                    </span>
+                  </div>
+                  <div className="p-2">
+                    <ASTTreeViewer node={result.original_ast} />
+                  </div>
+                </div>
+                <div className="border border-slate-200 rounded-md overflow-hidden">
+                  <div className="px-3 py-2 bg-slate-50 border-b text-xs font-semibold text-slate-700 flex justify-between">
+                    <span>Modified AST ({result.modified_ast.total_nodes} nodes)</span>
+                    <span className="font-mono text-slate-400">
+                      #{result.modified_root_hash.slice(0, 10)}
+                    </span>
+                  </div>
+                  <div className="p-2">
+                    <ASTTreeViewer node={result.modified_ast} />
+                  </div>
+                </div>
+              </div>
+            )}
+
+                                {activeTab === "diff" && (
+                                  <pre className="bg-[#0f172a] text-slate-100 rounded-md p-4 text-xs font-mono overflow-auto max-h-80">
+                                    {result.text_diff_unified || "(Không có khác biệt văn bản)"}
+                                  </pre>
+                                )}
+                              </div>
+        </Card>
+      )}
+                      </div>
+                      );
+}

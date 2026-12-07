@@ -55,9 +55,8 @@ export function HistoryPage() {
   };
 
   return (
-    <div className="space-y-5">
-      <Card>
-        <CardContent className="pt-5 flex flex-wrap items-center gap-3">
+      <div className="space-y-4">
+        <div className="bg-white border border-slate-200 rounded-lg p-3.5 flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
             <input
@@ -65,14 +64,14 @@ export function HistoryPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && loadHistory()}
-              placeholder="Tìm theo tên tệp / tiêu đề..."
-              className="h-9 w-full rounded-lg border pl-9 pr-3 text-sm"
+              placeholder="Tìm theo tên tệp hoặc tiêu đề..."
+              className="h-9 w-full rounded-md border border-slate-200 pl-9 pr-3 text-sm"
             />
           </div>
           <select
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="h-9 rounded-lg border px-3 text-sm bg-white"
+            className="h-9 rounded-md border border-slate-200 px-3 text-sm bg-white"
           >
             <option value="all">Tất cả ngôn ngữ</option>
             <option value="python">Python</option>
@@ -84,7 +83,7 @@ export function HistoryPage() {
           <select
             value={classification}
             onChange={(e) => setClassification(e.target.value)}
-            className="h-9 rounded-lg border px-3 text-sm bg-white"
+            className="h-9 rounded-md border border-slate-200 px-3 text-sm bg-white"
           >
             <option value="all">Tất cả phân loại</option>
             <option value="PURE_FORMATTING">PURE_FORMATTING</option>
@@ -95,101 +94,101 @@ export function HistoryPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-lg border px-3 text-sm bg-white"
+            className="h-9 rounded-md border border-slate-200 px-3 text-sm bg-white"
           >
-            <option value="all">Mọi kết quả</option>
+            <option value="all">Mọi trạng thái</option>
             <option value="completed">Completed</option>
             <option value="error">Error</option>
           </select>
           <Button size="sm" onClick={loadHistory}>
-            Lọc
+            Tìm kiếm
           </Button>
-        </CardContent>
-      </Card>
+        </div>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Lịch sử so sánh ({total})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <p className="text-sm text-slate-500 py-8 text-center">Đang tải lịch sử...</p>
-          ) : items.length === 0 ? (
-            <p className="text-sm text-slate-500 py-8 text-center">
-              Không tìm thấy bản ghi lịch sử nào.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left">
-                <thead className="text-xs uppercase text-slate-500 bg-slate-50 border-b">
-                  <tr>
-                    <th className="py-2.5 px-3">ID</th>
-                    <th className="py-2.5 px-3">Tên tệp / Tiêu đề</th>
-                    <th className="py-2.5 px-3">Ngôn ngữ</th>
-                    <th className="py-2.5 px-3">Loại thay đổi</th>
-                    <th className="py-2.5 px-3">Tương đồng AST</th>
-                    <th className="py-2.5 px-3">Thời gian</th>
-                    <th className="py-2.5 px-3">Kết quả</th>
-                    <th className="py-2.5 px-3">Người thực hiện</th>
-                    <th className="py-2.5 px-3">Ngày phân tích</th>
-                    <th className="py-2.5 px-3 text-right">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {items.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50">
-                      <td className="py-2.5 px-3 font-mono text-xs">#{row.id}</td>
-                      <td className="py-2.5 px-3 font-medium max-w-[200px] truncate">{row.title}</td>
-                      <td className="py-2.5 px-3 uppercase font-mono text-xs">{row.language}</td>
-                      <td className="py-2.5 px-3">
-                        <ClassificationBadge classification={row.classification} />
-                      </td>
-                      <td className="py-2.5 px-3">{row.ast_similarity}%</td>
-                      <td className="py-2.5 px-3 text-xs">{formatMs(row.processing_time_ms)}</td>
-                      <td className="py-2.5 px-3">
-                        <Badge variant={row.status === "completed" ? "green" : "gray"}>
-                          {row.status}
-                        </Badge>
-                      </td>
-                      <td className="py-2.5 px-3 text-xs">{row.performer}</td>
-                      <td className="py-2.5 px-3 text-xs text-slate-500">
-                        {formatDateTime(row.created_at)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleOpen(row.id, "/compare")}
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          Mở
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleOpen(row.id, "/ast-explorer")}
-                        >
-                          <GitBranch className="h-3.5 w-3.5" />
-                          AST
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-red-600 hover:text-red-700"
-                          onClick={() => handleDelete(row.id)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </td>
-                    </tr>
+        <Card>
+            <CardHeader className="border-b border-slate-100">
+              <CardTitle>Lịch sử so sánh ({total})</CardTitle>
+            </CardHeader>
+              <CardContent className="p-0">
+                {loading ? (
+            <p className="text-xs text-slate-500 py-8 text-center">Đang tải lịch sử...</p>
+                ) : items.length === 0 ? (
+                    <p className="text-xs text-slate-500 py-8 text-center">
+                      Chưa có bản ghi nào phù hợp bộ lọc.
+                    </p>
+                    ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                          <thead className="text-[11px] uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+                            <tr>
+                              <th className="py-2.5 px-4">ID</th>
+                              <th className="py-2.5 px-3">Tiêu đề</th>
+                              <th className="py-2.5 px-3">Ngôn ngữ</th>
+                              <th className="py-2.5 px-3">Phân loại</th>
+                              <th className="py-2.5 px-3">Tương đồng</th>
+                              <th className="py-2.5 px-3">Thời gian</th>
+                              <th className="py-2.5 px-3">Trạng thái</th>
+                              <th className="py-2.5 px-3">Ngày phân tích</th>
+                              <th className="py-2.5 px-4 text-right">Thao tác</th>
+                            </tr>
+                          </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {items.map((row) => (
+                                  <tr key={row.id} className="hover:bg-slate-50/70">
+                                    <td className="py-2.5 px-4 font-mono text-xs text-slate-500">#{row.id}</td>
+                                    <td className="py-2.5 px-3 font-medium max-w-[220px] truncate">{row.title}</td>
+                                    <td className="py-2.5 px-3 uppercase font-mono text-xs text-slate-600">
+                                      {row.language}
+                                    </td>
+                                    <td className="py-2.5 px-3">
+                                      <ClassificationBadge classification={row.classification} />
+                                    </td>
+                                    <td className="py-2.5 px-3 tabular-nums">{row.ast_similarity}%</td>
+                                    <td className="py-2.5 px-3 text-xs tabular-nums">
+                                      {formatMs(row.processing_time_ms)}
+                                    </td>
+                                    <td className="py-2.5 px-3">
+                                      <Badge variant={row.status === "completed" ? "green" : "gray"}>
+                                        {row.status}
+                                      </Badge>
+                                    </td>
+                                      <td className="py-2.5 px-3 text-xs text-slate-400">
+                                        {formatDateTime(row.created_at)}
+                                      </td>
+                                        <td className="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+                                          <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => handleOpen(row.id, "/compare")}
+                                          >
+                                            <ExternalLink className="h-3.5 w-3.5" />
+                                            Mở
+                                          </Button>
+                                          <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => handleOpen(row.id, "/ast-explorer")}
+                                          >
+                                            <GitBranch className="h-3.5 w-3.5" />
+                                            AST
+                                          </Button>
+                                          <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="text-red-600 hover:text-red-700"
+                                            onClick={() => handleDelete(row.id)}
+                                          >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                          </Button>
+                                        </td>
+                                      </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
+                                    </tbody>
+                                  </table>
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
+                        </div>
+                        );
 }
-

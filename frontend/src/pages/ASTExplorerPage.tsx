@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Filter, GitBranch, Maximize2, Minimize2 } from "lucide-react";
+import { Maximize2, Minimize2, Search } from "lucide-react";
 import { ASTTreeViewer } from "@/components/ASTTreeViewer";
 import { ClassificationBadge } from "@/components/ClassificationBadge";
 import { Button } from "@/components/ui/button";
@@ -12,15 +12,16 @@ import type { HistoryItem } from "@/types";
 export function ASTExplorerPage() {
   const { activeAnalysis, setActiveAnalysis } = useAnalysisContext();
   const [onlyChanged, setOnlyChanged] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [expandSignal, setExpandSignal] = useState<"expand" | "collapse" | null>(null);
   const [recentItems, setRecentItems] = useState<HistoryItem[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!activeAnalysis) {
-      fetchHistory({ page: 1, page_size: 10 })
+      fetchHistory({ page: 1, page_size: 8 })
         .then((res) => setRecentItems(res.items))
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [activeAnalysis]);
 
@@ -33,137 +34,142 @@ export function ASTExplorerPage() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Chưa chọn phiên phân tích AST</CardTitle>
+          <CardTitle>Chưa có cây cú pháp nào đang mở</CardTitle>
           <CardDescription>
-            Hãy thực hiện so sánh mới ở mục Compare Code hoặc chọn một bản ghi từ lịch sử bên dưới.
+            So sánh một đoạn mã mới hoặc chọn nhanh từ danh sách lịch sử bên dưới.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button onClick={() => navigate("/compare")}>Đi tới Compare Code</Button>
+          <Button size="sm" onClick={() => navigate("/compare")}>
+            Đi tới Compare Code
+          </Button>
           {recentItems.length > 0 && (
-            <div className="space-y-2 pt-2">
-              <p className="text-xs font-semibold uppercase text-slate-500">Phiên gần đây</p>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-md">
                 {recentItems.map((item) => (
                   <button
                     key={item.id}
                     onClick={() => loadFromHistory(item.id)}
-                    className="flex items-center justify-between p-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-left"
+                    className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 text-left text-sm"
                   >
                     <div>
-                      <p className="text-sm font-medium text-slate-900">{item.title}</p>
-                      <p className="text-xs text-slate-500 uppercase">{item.language}</p>
+                      <p className="font-medium text-slate-900">{item.title}</p>
+                      <p className="text-xs text-slate-400 uppercase font-mono">{item.language}</p>
                     </div>
                     <ClassificationBadge classification={item.classification} />
                   </button>
                 ))}
               </div>
-            </div>
           )}
-        </CardContent>
+            </CardContent>
       </Card>
     );
   }
 
   return (
-    <div className="space-y-5">
-      {/* Header Summary */}
-      <Card>
-        <CardContent className="pt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <GitBranch className="h-5 w-5 text-blue-600" />
-              <h2 className="text-base font-semibold">{activeAnalysis.title}</h2>
-              <ClassificationBadge classification={activeAnalysis.classification} />
-            </div>
-            <p className="text-xs font-mono text-slate-500">
-              Original Root SHA-256: {activeAnalysis.original_root_hash}
-            </p>
-            <p className="text-xs font-mono text-slate-500">
-              Modified Root SHA-256: {activeAnalysis.modified_root_hash}
-            </p>
-          </div>
+            <div className="space-y-4">
+              <Card className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-sm font-semibold text-slate-900">{activeAnalysis.title}</h2>
+                    <ClassificationBadge classification={activeAnalysis.classification} />
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono text-slate-500">
+                    <span>Orig SHA: {activeAnalysis.original_root_hash.slice(0, 20)}...</span>
+                    <span>Mod SHA: {activeAnalysis.modified_root_hash.slice(0, 20)}...</span>
+                  </div>
+                </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
-              variant={onlyChanged ? "default" : "outline"}
-              onClick={() => setOnlyChanged((v) => !v)}
-            >
-              <Filter className="h-3.5 w-3.5" />
-              {onlyChanged ? "Đang lọc node thay đổi" : "Chỉ xem node thay đổi"}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setExpandSignal((s) => (s === "expand" ? null : "expand"))}
-            >
-              <Maximize2 className="h-3.5 w-3.5" />
-              Mở rộng tất cả
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setExpandSignal((s) => (s === "collapse" ? null : "collapse"))}
-            >
-              <Minimize2 className="h-3.5 w-3.5" />
-              Thu gọn
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Tìm node hoặc tên biến..."
+                        className="h-8 rounded-md border border-slate-200 pl-8 pr-2.5 text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 px-1">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-slate-400" /> Giống nhau (unchanged)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-500" /> Thay đổi (modified)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Thêm mới (added)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-600" /> Đã xóa (removed)
-        </span>
-      </div>
+                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-700 px-2.5 h-8 rounded-md border border-slate-200 bg-white cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={onlyChanged}
+                      onChange={(e) => setOnlyChanged(e.target.checked)}
+                      className="rounded border-slate-300 text-blue-700"
+                    />
+                    Chỉ hiện node khác biệt
+                  </label>
 
-      {/* Side-by-side AST */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <Card>
-          <CardHeader className="pb-2 border-b bg-slate-50">
-            <CardTitle className="text-sm">Original AST Tree</CardTitle>
-            <CardDescription>
-              Tổng số node: {activeAnalysis.original_ast.total_nodes}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-3">
-            <ASTTreeViewer
-              node={activeAnalysis.original_ast}
-              onlyChanged={onlyChanged}
-              expandSignal={expandSignal}
-            />
-          </CardContent>
-        </Card>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setExpandSignal((s) => (s === "expand" ? null : "expand"))}
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    Mở hết
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setExpandSignal((s) => (s === "collapse" ? null : "collapse"))}
+                  >
+                    <Minimize2 className="h-3.5 w-3.5" />
+                    Thu gọn
+                  </Button>
+                </div>
+              </Card>
 
-        <Card>
-          <CardHeader className="pb-2 border-b bg-slate-50">
-            <CardTitle className="text-sm">Modified AST Tree</CardTitle>
-            <CardDescription>
-              Tổng số node: {activeAnalysis.modified_ast.total_nodes}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-3">
-            <ASTTreeViewer
-              node={activeAnalysis.modified_ast}
-              onlyChanged={onlyChanged}
-              expandSignal={expandSignal}
-            />
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
+                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 px-1">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-slate-300" /> Giống nhau
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-red-500" /> Thay đổi
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" /> Thêm mới
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-rose-600" /> Đã xóa
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                      <Card className="overflow-hidden">
+                        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-700">Original AST</span>
+                          <span className="text-xs text-slate-500 tabular-nums">
+                            {activeAnalysis.original_ast.total_nodes} nodes
+                          </span>
+                        </div>
+                        <div className="p-2">
+                          <ASTTreeViewer
+                            node={activeAnalysis.original_ast}
+                            onlyChanged={onlyChanged}
+                            searchQuery={searchQuery}
+                            expandSignal={expandSignal}
+                          />
+                      </div>
+                  </Card>
+
+                      <Card className="overflow-hidden">
+                        <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                          <span className="text-xs font-semibold text-slate-700">Modified AST</span>
+                          <span className="text-xs text-slate-500 tabular-nums">
+                            {activeAnalysis.modified_ast.total_nodes} nodes
+                          </span>
+                        </div>
+                        <div className="p-2">
+                          <ASTTreeViewer
+                            node={activeAnalysis.modified_ast}
+                            onlyChanged={onlyChanged}
+                            searchQuery={searchQuery}
+                            expandSignal={expandSignal}
+                          />
+                      </div>
+                  </Card>
+                </div>
+              </div>
+              );
 }
-

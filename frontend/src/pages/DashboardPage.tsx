@@ -1,16 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  Activity,
-  Clock,
-  Database,
-  ExternalLink,
-  FileCode2,
-  GitCompare,
-  MessageSquareText,
-  Sparkles,
-  Target,
-} from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -68,165 +58,140 @@ export function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 animate-pulse">
-        {Array.from({ length: 8 }).map((_, idx) => (
-          <div key={idx} className="h-28 rounded-xl bg-slate-200/70" />
-        ))}
-      </div>
-    );
+        <div className="space-y-4 animate-pulse">
+          <div className="h-24 rounded-lg bg-slate-200/70" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="h-72 rounded-lg bg-slate-200/70" />
+            <div className="h-72 rounded-lg bg-slate-200/70" />
+          </div>
+        </div>
+        );
   }
 
-  if (error || !stats) {
+        if (error || !stats) {
     return (
-      <Card>
-        <CardContent className="py-10 text-center space-y-3">
-          <p className="text-sm text-red-600">{error || "Không có dữ liệu."}</p>
-          <Button onClick={loadStats}>Thử lại</Button>
-        </CardContent>
-      </Card>
-    );
+        <Card>
+          <CardContent className="py-10 text-center space-y-3">
+            <p className="text-sm text-red-600">{error || "Không có dữ liệu."}</p>
+            <Button onClick={loadStats}>Thử lại</Button>
+          </CardContent>
+        </Card>
+        );
   }
 
   const pieData = stats.classification_distribution.filter((d) => d.value > 0);
 
-  return (
-    <div className="space-y-6">
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-l-4 border-l-blue-600">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
+        return (
+        <div className="space-y-6">
+            {/* Clean Quick-Start Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-lg px-5 py-4">
               <div>
-                <p className="text-xs font-medium text-slate-500">Tổng số lần phân tích</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{stats.total_analyses}</p>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <GitCompare className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-indigo-600">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Cặp mã nguồn Dataset</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">{stats.total_dataset_pairs}</p>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <Database className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-emerald-500">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Thuần định dạng (Pure)</p>
-                <p className="text-2xl font-bold text-emerald-700 mt-1">
-                  {stats.pure_formatting_count}
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Phân biệt thay đổi định dạng và thay đổi logic bằng cây cú pháp (AST)
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Hỗ trợ C, C++, Java, JavaScript (Tree-sitter) và Python (ast) với băm cây con SHA-256.
                 </p>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <Sparkles className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-amber-500">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Chỉ chú thích (Comment)</p>
-                <p className="text-2xl font-bold text-amber-700 mt-1">{stats.comment_only_count}</p>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                <MessageSquareText className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-red-500">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Thay đổi Logic</p>
-                <p className="text-2xl font-bold text-red-700 mt-1">{stats.logic_change_count}</p>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
-                <FileCode2 className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-blue-800">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Độ chính xác hệ thống</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">
-                  {stats.system_accuracy !== null ? `${stats.system_accuracy}%` : "Chưa chạy"}
-                </p>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center">
-                <Target className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-cyan-600">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Thời gian xử lý TB</p>
-                <p className="text-2xl font-bold text-slate-900 mt-1">
-                  {formatMs(stats.avg_processing_time_ms)}
-                </p>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center">
-                <Clock className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-slate-500">
-          <CardContent className="pt-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-slate-500">Lỗi cú pháp (Parse Error)</p>
-                <p className="text-2xl font-bold text-slate-700 mt-1">{stats.parse_error_count}</p>
-              </div>
-              <div className="h-10 w-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
-                <Activity className="h-5 w-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Tỷ lệ các loại thay đổi</CardTitle>
-            <CardDescription>
-              Phân bố PURE_FORMATTING, COMMENT_ONLY, LOGIC_CHANGE và PARSE_ERROR
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="h-72">
-            {pieData.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-sm text-slate-500 gap-2">
-                <p>Chưa có dữ liệu phân tích.</p>
+              <div className="flex items-center gap-2 shrink-0">
+                <Button variant="outline" size="sm" onClick={() => navigate("/evaluation")}>
+                  Xem Evaluation
+                </Button>
                 <Button size="sm" onClick={() => navigate("/compare")}>
-                  Thực hiện so sánh đầu tiên
+                  <Play className="h-3.5 w-3.5" />
+                  So sánh mã nguồn
+                </Button>
+              </div>
+            </div>
+
+            {/* Unified Metric Strip (Linear/Vercel style — crisp hairline dividers) */}
+            <Card className="overflow-hidden">
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                <div className="p-5">
+                  <p className="text-xs font-medium text-slate-500">Tổng lượt phân tích</p>
+                  <p className="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
+                    {stats.total_analyses}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-1">Lưu trong lịch sử</p>
+                </div>
+                <div className="p-5">
+                  <p className="text-xs font-medium text-slate-500">Cặp mã nguồn Dataset</p>
+                  <p className="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
+                    {stats.total_dataset_pairs}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-1">Mục tiêu 1.000 cặp</p>
+                </div>
+                <div className="p-5">
+                  <p className="text-xs font-medium text-slate-500">Độ chính xác phân loại</p>
+                  <p className="text-2xl font-semibold text-[#1e40af] mt-1 tabular-nums">
+                    {stats.system_accuracy !== null ? `${stats.system_accuracy}%` : "Chưa chạy"}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-1">Đo từ Evaluation thực tế</p>
+                </div>
+                <div className="p-5">
+                  <p className="text-xs font-medium text-slate-500">Thời gian xử lý TB</p>
+                  <p className="text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
+                    {formatMs(stats.avg_processing_time_ms)}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-1">Mỗi cặp mã nguồn</p>
+                </div>
+              </div>
+
+              {/* Secondary Classification Counts Strip */}
+              <div className="border-t border-slate-200 bg-slate-50/70 px-5 py-3 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                <div className="flex items-center justify-between sm:justify-start sm:gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-slate-600">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    Thuần định dạng
+                  </span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {stats.pure_formatting_count}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between sm:justify-start sm:gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-slate-600">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    Chỉ chú thích
+                  </span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {stats.comment_only_count}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between sm:justify-start sm:gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-slate-600">
+                    <span className="h-2 w-2 rounded-full bg-red-500" />
+                    Thay đổi logic
+                  </span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {stats.logic_change_count}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between sm:justify-start sm:gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 text-slate-600">
+                    <span className="h-2 w-2 rounded-full bg-slate-400" />
+                    Lỗi cú pháp
+                  </span>
+                  <span className="font-semibold text-slate-900 tabular-nums">
+                    {stats.parse_error_count}
+                  </span>
+                </div>
+              </div>
+            </Card>
+
+          {/* Charts */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Tỷ lệ phân loại thay đổi</CardTitle>
+                  <CardDescription>Phân bố kết quả trên các lần so sánh đã lưu</CardDescription>
+                </CardHeader>
+                  <CardContent className="h-64">
+                    {pieData.length === 0 ? (
+              <div className="h-full flex flex-col items-center justify-center text-xs text-slate-500 gap-2.5">
+                <p>Chưa có lượt so sánh nào được lưu trong lịch sử.</p>
+                <Button size="sm" variant="outline" onClick={() => navigate("/compare")}>
+                  Thử so sánh ngay
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
             ) : (
@@ -238,16 +203,16 @@ export function DashboardPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    innerRadius={55}
-                    outerRadius={90}
-                    paddingAngle={3}
+                    innerRadius={52}
+                    outerRadius={82}
+                    paddingAngle={2}
                   >
                     {pieData.map((entry, idx) => (
                       <Cell key={idx} fill={entry.color} />
                     ))}
                   </Pie>
                   <Tooltip />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
             )}
@@ -256,45 +221,48 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Số lượng phân tích theo thời gian</CardTitle>
-            <CardDescription>Thống kê lượt so sánh AST theo ngày</CardDescription>
+            <CardTitle>Tần suất phân tích theo ngày</CardTitle>
+            <CardDescription>Số lượng cặp mã nguồn được kiểm tra theo thời gian</CardDescription>
           </CardHeader>
-          <CardContent className="h-72">
+          <CardContent className="h-64">
             {stats.analyses_over_time.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-sm text-slate-500">
-                Chưa có chuỗi thời gian phân tích.
+              <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                Dữ liệu biểu đồ sẽ xuất hiện sau khi bạn thực hiện so sánh.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={stats.analyses_over_time}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Legend />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Area
                     type="monotone"
                     dataKey="PURE_FORMATTING"
+                    name="Thuần định dạng"
                     stackId="1"
-                    stroke="#22c55e"
+                    stroke="#16a34a"
                     fill="#22c55e"
-                    fillOpacity={0.35}
+                    fillOpacity={0.25}
                   />
                   <Area
                     type="monotone"
                     dataKey="COMMENT_ONLY"
+                    name="Chỉ chú thích"
                     stackId="1"
-                    stroke="#eab308"
-                    fill="#eab308"
-                    fillOpacity={0.35}
+                    stroke="#d97706"
+                    fill="#f59e0b"
+                    fillOpacity={0.25}
                   />
                   <Area
                     type="monotone"
                     dataKey="LOGIC_CHANGE"
+                    name="Thay đổi logic"
                     stackId="1"
-                    stroke="#ef4444"
+                    stroke="#dc2626"
                     fill="#ef4444"
-                    fillOpacity={0.35}
+                    fillOpacity={0.25}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -303,62 +271,60 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      {/* Recent Analyses Table */}
+      {/* Recent Analyses */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100">
           <div>
-            <CardTitle>Những lần phân tích gần đây</CardTitle>
-            <CardDescription>Nhấn Mở để xem lại cây AST và đoạn thay đổi</CardDescription>
+            <CardTitle>Phân tích gần đây</CardTitle>
+            <CardDescription>Bấm vào một dòng để mở lại mã nguồn và cây AST</CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={() => navigate("/history")}>
+          <Button variant="ghost" size="sm" onClick={() => navigate("/history")}>
             Xem tất cả
+            <ArrowRight className="h-3.5 w-3.5" />
           </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-0">
           {stats.recent_analyses.length === 0 ? (
-            <p className="text-sm text-slate-500 py-6 text-center">
-              Chưa có lịch sử phân tích nào được lưu.
+            <p className="text-xs text-slate-500 py-8 text-center">
+              Chưa có lịch sử so sánh nào.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b">
+                <thead className="text-[11px] font-medium text-slate-500 uppercase bg-slate-50/80 border-b border-slate-200">
                   <tr>
-                    <th className="py-2.5 px-3">Tiêu đề</th>
-                    <th className="py-2.5 px-3">Ngôn ngữ</th>
-                    <th className="py-2.5 px-3">Phân loại</th>
-                    <th className="py-2.5 px-3">Text Diff</th>
-                    <th className="py-2.5 px-3">AST Nodes</th>
-                    <th className="py-2.5 px-3">Thời gian</th>
-                    <th className="py-2.5 px-3">Ngày tạo</th>
-                    <th className="py-2.5 px-3 text-right">Thao tác</th>
+                    <th className="py-2.5 px-5">Tiêu đề</th>
+                    <th className="py-2.5 px-4">Ngôn ngữ</th>
+                    <th className="py-2.5 px-4">Kết quả</th>
+                    <th className="py-2.5 px-4">Text / AST</th>
+                    <th className="py-2.5 px-4">Thời gian</th>
+                    <th className="py-2.5 px-5 text-right">Ngày tạo</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {stats.recent_analyses.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50/80">
-                      <td className="py-2.5 px-3 font-medium text-slate-900 max-w-[220px] truncate">
+                    <tr
+                      key={row.id}
+                      onClick={() => handleOpenAnalysis(row.id)}
+                      className="hover:bg-slate-50 cursor-pointer transition-colors"
+                    >
+                      <td className="py-3 px-5 font-medium text-slate-900 max-w-[240px] truncate">
                         {row.title}
                       </td>
-                      <td className="py-2.5 px-3 uppercase font-mono text-xs">{row.language}</td>
-                      <td className="py-2.5 px-3">
+                      <td className="py-3 px-4 uppercase font-mono text-xs text-slate-600">
+                        {row.language}
+                      </td>
+                      <td className="py-3 px-4">
                         <ClassificationBadge classification={row.classification} />
                       </td>
-                      <td className="py-2.5 px-3">{row.text_diff_lines} dòng</td>
-                      <td className="py-2.5 px-3">{row.ast_changed_nodes}</td>
-                      <td className="py-2.5 px-3">{formatMs(row.processing_time_ms)}</td>
-                      <td className="py-2.5 px-3 text-xs text-slate-500">
-                        {formatDateTime(row.created_at)}
+                      <td className="py-3 px-4 text-xs text-slate-600 tabular-nums">
+                        {row.text_diff_lines} dòng · {row.ast_changed_nodes} node
                       </td>
-                      <td className="py-2.5 px-3 text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleOpenAnalysis(row.id)}
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" />
-                          Mở
-                        </Button>
+                      <td className="py-3 px-4 text-xs text-slate-600 tabular-nums">
+                        {formatMs(row.processing_time_ms)}
+                      </td>
+                      <td className="py-3 px-5 text-right text-xs text-slate-400">
+                        {formatDateTime(row.created_at)}
                       </td>
                     </tr>
                   ))}
@@ -371,4 +337,3 @@ export function DashboardPage() {
     </div>
   );
 }
-

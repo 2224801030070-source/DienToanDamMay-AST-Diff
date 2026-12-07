@@ -4,32 +4,41 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 210 20% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
+    --primary: 221 75% 44%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 20% 96%;
     --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
+    --muted: 210 20% 96%;
     --muted-foreground: 215 16% 47%;
-    --accent: 210 40% 94%;
+    --accent: 214 32% 94%;
     --accent-foreground: 222 47% 11%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 221 83% 53%;
-    --radius: 0.625rem;
+    --border: 214 22% 90%;
+    --input: 214 22% 88%;
+    --ring: 221 75% 44%;
+    --radius: 0.5rem;
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 }
 
 .monaco-diff-highlight-logic {
-  background-color: rgba(239, 68, 68, 0.16);
-  border-left: 3px solid #ef4444;
+  background-color: rgba(239, 68, 68, 0.14);
+  border-left: 3px solid #dc2626;
 }
 
 .monaco-diff-highlight-comment {
-  background-color: rgba(234, 179, 8, 0.18);
-  border-left: 3px solid #eab308;
+  background-color: rgba(245, 158, 11, 0.16);
+  border-left: 3px solid #d97706;
 }
-
