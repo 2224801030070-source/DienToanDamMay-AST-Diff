@@ -1,5 +1,5 @@
 ---
-description: Quy tắc workspace cho dự án AST Format Detector - tự động khởi chạy và mở web khi người dùng gõ "chạy".
+description: Quy tắc workspace cho dự án AST Format Detector - tự động khởi chạy Backend & Frontend khi người dùng gõ "chạy".
 ---
 
 # Quy tắc khởi chạy nhanh dự án (`AST Format Detector`)
@@ -11,7 +11,5 @@ Khi người dùng nhắn `"chạy"` (hoặc `"chạy dự án"`, `"mở web"`):
      `.\.venv\Scripts\uvicorn.exe app.main:app --host 0.0.0.0 --port 8000` (`IsDaemon=true`).
    - Nếu cổng `5173` chưa chạy, khởi chạy daemon trong `frontend/`:
      `npm run dev -- --host 0.0.0.0 --port 5173` (`IsDaemon=true`).
-2. Mở trực tiếp trình duyệt Chrome tới `http://localhost:5173` bằng PowerShell với `IsDaemon=true` (để Job Object không tự đóng Chrome sau khi lệnh kết thúc):
-   `if (Test-Path "C:\Program Files\Google\Chrome\Application\chrome.exe") { Start-Process "C:\Program Files\Google\Chrome\Application\chrome.exe" -ArgumentList "--new-window", "http://localhost:5173" } else { explorer.exe "http://localhost:5173" }; Start-Sleep -Seconds 3; Wait-Process -Name chrome -ErrorAction SilentlyContinue` (`IsDaemon=true`).
-3. Trả lời ngắn gọn kèm link `http://localhost:5173` và `http://localhost:8000/docs`.
-
+2. Kiểm tra `/api/health` để xác nhận Backend + Database đã sẵn sàng.
+3. Trả lời ngắn gọn kèm link bấm trực tiếp `http://localhost:5173` và `http://localhost:8000/docs` (lưu ý: môi trường lệnh của AI chạy trên desktop cô lập nên không tự bật cửa sổ Chrome ra màn hình người dùng; người dùng bấm trực tiếp link hoặc dùng `Ctrl + Shift + B` / `Chay_Du_An.bat`).
