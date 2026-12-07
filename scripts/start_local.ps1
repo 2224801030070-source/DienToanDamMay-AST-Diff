@@ -29,3 +29,4 @@ Start-Sleep -Seconds 3
 Write-Host "Backend API:  http://localhost:8000/docs" -ForegroundColor Green
 Write-Host "Frontend App: http://localhost:5173" -ForegroundColor Green
 Start-Process "http://localhost:5173"
+
