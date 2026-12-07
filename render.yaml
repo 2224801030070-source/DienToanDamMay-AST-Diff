@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ast-format-detector-api
+    runtime: docker
+    dockerfilePath: ./docker/backend.Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ast-diff-postgres
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://your-frontend.vercel.app
+      - key: SECRET_KEY
+        generateValue: true
+
+databases:
+  - name: ast-diff-postgres
+    plan: free
+    databaseName: ast_diff_db
+    user: ast_user
+

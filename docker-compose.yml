@@ -1,0 +1,93 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ast_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ast_diff_db}
+      POSTGRES_USER: ${POSTGRES_USER:-ast_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ast_secure_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ast_user} -d ${POSTGRES_DB:-ast_diff_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: ast_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: ast_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ast_user}:${POSTGRES_PASSWORD:-ast_secure_password}@postgres:5432/${POSTGRES_DB:-ast_diff_db}
+      REDIS_URL: redis://redis:6379/0
+      MAX_CODE_SIZE_BYTES: ${MAX_CODE_SIZE_BYTES:-524288}
+      FORMATTER_TIMEOUT_SECONDS: ${FORMATTER_TIMEOUT_SECONDS:-5}
+      ENABLE_ASYNC_TASKS: ${ENABLE_ASYNC_TASKS:-false}
+    ports:
+      - "8000:8000"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1G
+
+  celery_worker:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: ast_celery_worker
+    restart: unless-stopped
+    profiles: ["async"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-ast_user}:${POSTGRES_PASSWORD:-ast_secure_password}@postgres:5432/${POSTGRES_DB:-ast_diff_db}
+      REDIS_URL: redis://redis:6379/0
+    command: ["celery", "-A", "app.core.celery_app:celery_app", "worker", "--loglevel=info"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: ast_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
+
